@@ -382,12 +382,15 @@ class SignalGeneratorApp(QtWidgets.QMainWindow):
         self.seg_table = SegmentTable()
         main_layout.addWidget(self.seg_table)
 
-        # ── Plots ──
-        splitter = QtWidgets.QSplitter(QtCore.Qt.Vertical)
-        main_layout.addWidget(splitter, stretch=1)
+        # ── Plots + Info panel (horizontal layout) ──
+        plot_panel = QtWidgets.QWidget()
+        plot_layout = QtWidgets.QHBoxLayout(plot_panel)
+        plot_layout.setContentsMargins(0, 0, 0, 0)
+        plot_layout.setSpacing(6)
+        main_layout.addWidget(plot_panel, stretch=1)
 
         self.graphics = pg.GraphicsLayoutWidget()
-        splitter.addWidget(self.graphics)
+        plot_layout.addWidget(self.graphics, stretch=1)
 
         # STFT plot (top)
         self.stft_plot = self.graphics.addPlot(row=0, col=0, title='STFT 时频谱图 (滚轮缩放 | 右键拖拽平移 | 左键框选放大)')
@@ -423,7 +426,7 @@ class SignalGeneratorApp(QtWidgets.QMainWindow):
 
         self.time_plot.setXLink(self.stft_plot)
 
-        # ── Info panel (right side of plots) ──
+        # ── Info panel (right side) ──
         self.info_text = QtWidgets.QTextEdit()
         self.info_text.setReadOnly(True)
         self.info_text.setFixedWidth(260)
@@ -431,7 +434,7 @@ class SignalGeneratorApp(QtWidgets.QMainWindow):
             'QTextEdit { background: #1a1a2e; color: #e0e0e0; font-family: Consolas; font-size: 11px; '
             'border: 1px solid #333; border-radius: 4px; padding: 4px; }'
         )
-        splitter.addWidget(self.info_text)
+        plot_layout.addWidget(self.info_text)
 
         # ── Status bar ──
         self.status = self.statusBar()
@@ -575,8 +578,9 @@ class SignalGeneratorApp(QtWidgets.QMainWindow):
         if vmax - vmin < 1:
             vmax = vmin + 10
 
-        tr = QtCore.QRectF(0, f[0], t[-1] if len(t) > 0 else 1, f[-1] - f[0])
-        self.img_item.setImage(Sxx_db.T, rect=tr, autoLevels=False)
+        tr = QtCore.QRectF(t[0] if len(t) > 0 else 0, f[0],
+                           (t[-1] - t[0]) if len(t) > 0 else 1, f[-1] - f[0])
+        self.img_item.setImage(Sxx_db, rect=tr, autoLevels=False)
         self.img_item.setLevels([vmin, vmax])
         self.colorbar.setLevels(low=vmin, high=vmax)
 
